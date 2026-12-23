@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwarChain — Hindi Antakshari & Word Chain Arena</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Poppins & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'Noto Sans Devanagari', 'sans-serif'],
+            hindi: ['Noto Sans Devanagari', 'Poppins', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#0c1026',
+            indigoDeep: '#141a3a',
+            saffron: '#ff7a2f',
+            marigold: '#f5b027',
+            tealGlow: '#14b8a6',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background: radial-gradient(circle at 15% 15%, rgba(255, 122, 47, 0.14), transparent 36%),
+                  radial-gradient(circle at 85% 20%, rgba(20, 184, 166, 0.14), transparent 38%),
+                  radial-gradient(circle at 50% 90%, rgba(245, 176, 39, 0.10), transparent 42%),
+                  linear-gradient(160deg, #090c1d 0%, #101633 50%, #0b0f24 100%);
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism panels */
+    .glass {
+      background: rgba(20, 26, 58, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Floating Musical Notes */
+    .note-float {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.12;
+      color: #f5b027;
+      animation: floatUp linear infinite;
+      z-index: 0;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% { opacity: 0.16; }
+      88% { opacity: 0.12; }
+      100% {
+        transform: translateY(-15vh) rotate(24deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Glowing mic pulse */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 122, 47, 0.65); }
+      70% { box-shadow: 0 0 0 22px rgba(255, 122, 47, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 122, 47, 0); }
+    }
+    .mic-recording {
+      animation: micPulse 1.4s infinite;
+    }
+
+    /* Soundwave bars */
+    @keyframes wave {
+      0%, 100% { height: 8px; }
+      50% { height: 32px; }
+    }
+    .wave-bar {
+      width: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(to top, #ff7a2f, #f5b027);
+      animation: wave 0.9s ease-in-out infinite;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 176, 39, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 176, 39, 0.7); }
+
+    /* Screen fade animation */
+    .screen-enter {
+      animation: fadeSlide 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased relative">
+
+  <!-- Background Floating Musical Notes -->
+  <div id="floatingNotes" aria-hidden="true"></div>
+
+  <!-- Toast Notification Container (No alert()/confirm()) -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Sticky Global Header -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0b0f24]/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-saffron via-marigold to-amber-500 flex items-center justify-center text-midnight font-extrabold text-xl shadow-lg shadow-orange-500/25 group-hover:scale-105 transition">
+          ♪
+        </div>
+        <div>
+          <div class="font-extrabold text-lg leading-tight tracking-tight bg-gradient-to-r from-amber-200 via-marigold to-orange-400 bg-clip-text text-transparent">
+            SwarChain
+          </div>
+          <div class="text-[11px] text-slate-400 leading-tight hidden sm:block">
+            Hindi Antakshari Arena
+          </div>
+        </div>
+      </button>
+
+      <!-- Global Controls: Script/Language Toggle + Sound Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-white/10 border border-white/20 rounded-xl p-1 shadow-inner" role="group" aria-label="Language Toggle">
+          <button id="btnScriptEn" onclick="setScript('en')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            English
+          </button>
+          <button id="btnScriptHi" onclick="setScript('hi')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            हिंदी
+          </button>
+        </div>
+
+        <button id="btnMute" onclick="toggleMute()" title="Toggle Sound" class="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== SCREEN 1: LANDING / FRONT PAGE ==================== -->
+    <section id="screenHome" class="screen-enter">
+      <!-- Hero -->
+      <div class="glass rounded-3xl p-6 sm:p-10 mb-6 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-saffron/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-tealGlow/15 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div class="max-w-2xl text-center lg:text-left">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold mb-4">
+              🎶 Bollywood Antakshari • Voice Mode • Word Chain
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight mb-3">
+              <span class="bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+                SwarChain
+              </span>
+              <span class="block text-xl sm:text-3xl font-bold text-teal-300 mt-1 font-hindi">
+                हिंदी अंताक्षरी और वर्ड चेन अरीना
+              </span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+              Apne doston ke saath <strong>max 5-player room</strong> banao ya smart <strong>AI opponent</strong> ke saath Bollywood gaane, real voice antakshari, aur categories ki chain khelo — Devanagari ya Hinglish dono mein!
+            </p>
+
+            <!-- Hero Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+              <button id="btnHeroAi" onclick="openAiSetup()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-saffron to-marigold text-midnight font-bold text-sm sm:text-base shadow-lg shadow-orange-500/30 hover:brightness-110 active:scale-[0.98] transition flex items-center gap-2">
+                🤖 Play vs AI
+              </button>
+              <button id="btnHeroCreate" onclick="createRoom()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-cyan-400 text-midnight font-bold text-sm sm:text-base shadow-lg shadow-teal-500/25 hover:brightness-110 active:scale-[0.98] transition flex items-center gap-2">
+                🎉 Create Room (Max 5)
+              </button>
+              <button id="btnHeroJoin" onclick="openJoinModal()" class="px-5 py-3.5 rounded-2xl bg-white/10 border border-white/15 hover:bg-white/15 font-semibold text-sm sm:text-base transition">
+                🔑 Join Room
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Visual Preview Card -->
+          <div class="glass-soft rounded-2xl p-5 w-full max-w-sm border border-white/10">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
+              <span>Live Chain Preview</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Hindi + Hinglish</span>
+            </div>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                <span class="font-hindi font-semibold text-amber-200">तुम ही हो</span>
+                <span class="text-xs px-2 py-0.5 rounded-md bg-saffron/20 text-orange-300 font-bold">ह</span>
+              </div>
+              <div class="text-center text-teal-300 text-xs font-bold">↓ akshar match</div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                <span class="font-hindi font-semibold text-teal-200">हो गया है तुझको</span>
+                <span class="text-xs px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 font-bold">क</span>
+              </div>
+              <div class="text-center text-amber-300 text-xs font-bold">↓ next turn</div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-dashed border-amber-400/40">
+                <span class="text-slate-300">Kya hoga agla gaana?</span>
+                <span class="text-xs text-amber-300 font-semibold">30s ⏱️</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Bold, Unmistakable Game Mode Cards (Single Clean Section) -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="lblSelectModeTitle" class="text-lg sm:text-xl font-extrabold text-white">Choose Your Game Mode</h2>
+        <span id="lblSelectModeHint" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-200">
+          👆 Tap a card to select
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <!-- Mode A: Type Song -->
+        <button type="button" onclick="selectModeCard('songs')" id="cardModeSongs" class="mode-card relative text-left glass rounded-3xl p-6 border-2 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-amber-500/20 border-marigold bg-gradient-to-br from-amber-500/15 via-orange-500/5 to-transparent cursor-pointer">
+          <div id="checkModeSongs" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-marigold text-midnight flex items-center justify-center font-extrabold text-sm shadow-lg">
+            ✓
+          </div>
+          <div class="flex items-center gap-3 mb-4 pr-8">
+            <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-500/20 text-amber-300 flex items-center justify-center text-2xl shrink-0 shadow-inner">⌨️</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">Mode A</span>
+          </div>
+          <h3 id="titleModeSongs" class="font-extrabold text-lg text-white mb-1.5">Type Song (Bollywood Antakshari)</h3>
+          <p id="descModeSongs" class="text-xs text-slate-300 leading-relaxed mb-4">
+            Type Hindi/Bollywood songs starting with the last letter. Includes built-in songs, smart matching, hints & AI.
+          </p>
+          <span class="inline-block text-xs font-bold text-amber-300 bg-black/30 border border-amber-400/20 px-3 py-1.5 rounded-xl">तुम ही हो → हो गया है तुझको</span>
+        </button>
+
+        <!-- Mode B: Sing with Voice -->
+        <button type="button" onclick="selectModeCard('voice')" id="cardModeVoice" class="mode-card relative text-left glass rounded-3xl p-6 border-2 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-orange-500/20 border-white/15 cursor-pointer">
+          <div id="checkModeVoice" class="hidden absolute top-4 right-4 w-7 h-7 rounded-full bg-orange-400 text-midnight flex items-center justify-center font-extrabold text-sm shadow-lg">
+            ✓
+          </div>
+          <div class="flex items-center gap-3 mb-4 pr-8">
+            <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-400/30 to-rose-500/20 text-orange-300 flex items-center justify-center text-2xl shrink-0 shadow-inner">🎤</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-400/20 text-orange-200 border border-orange-400/30">Mode B</span>
+          </div>
+          <h3 id="titleModeVoice" class="font-extrabold text-lg text-white mb-1.5">Sing with Voice (Real Antakshari)</h3>
+          <p id="descModeVoice" class="text-xs text-slate-300 leading-relaxed mb-4">
+            Sing live & friends judge points! Game manages the letter, timer & tie-breaker skip/bonus buttons.
+          </p>
+          <span class="inline-block text-xs font-bold text-orange-300 bg-black/30 border border-orange-400/20 px-3 py-1.5 rounded-xl">Live Mic + Judge (+10 / +5)</span>
+        </button>
+
+        <!-- Mode C: Category Chain -->
+        <button type="button" onclick="selectModeCard('category')" id="cardModeCategory" class="mode-card relative text-left glass rounded-3xl p-6 border-2 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-teal-500/20 border-white/15 cursor-pointer">
+          <div id="checkModeCategory" class="hidden absolute top-4 right-4 w-7 h-7 rounded-full bg-teal-400 text-midnight flex items-center justify-center font-extrabold text-sm shadow-lg">
+            ✓
+          </div>
+          <div class="flex items-center gap-3 mb-4 pr-8">
+            <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400/30 to-cyan-500/20 text-teal-300 flex items-center justify-center text-2xl shrink-0 shadow-inner">📚</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-400/30">Mode C</span>
+          </div>
+          <h3 id="titleModeCategory" class="font-extrabold text-lg text-white mb-1.5">Category Chain</h3>
+          <p id="descModeCategory" class="text-xs text-slate-300 leading-relaxed mb-4">
+            Pick a category below to start the chain: Songs, Movies, Cities, Countries, Animals, or Names.
+          </p>
+          <span class="inline-block text-xs font-bold text-teal-300 bg-black/30 border border-teal-400/20 px-3 py-1.5 rounded-xl">6 Categories • Click Below</span>
+        </button>
+      </div>
+
+      <!-- Clickable Category Pill Selector (Appears prominently when Category Chain is selected) -->
+      <div id="frontCategoryPanel" class="hidden glass rounded-3xl p-5 sm:p-6 mb-8 border-2 border-teal-400/40 bg-gradient-to-r from-teal-500/10 via-cyan-500/5 to-transparent screen-enter">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <h3 id="lblPickCategory" class="text-sm sm:text-base font-extrabold text-teal-200">
+            📚 Select a Category for the Chain:
+          </h3>
+          <span id="lblSelectedCategoryBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-400/20 text-teal-200 border border-teal-400/30">
+            Selected: Songs
+          </span>
+        </div>
+        <div id="frontCategoryPills" class="flex flex-wrap gap-2.5">
+          <!-- Populated dynamically by renderFrontCategoryPills() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: PLAY VS AI SETUP ==================== -->
+    <section id="screenAiSetup" class="hidden screen-enter max-w-2xl mx-auto">
+      <div class="glass rounded-3xl p-6 sm:p-8">
+        <div class="mb-5">
+          <button onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition shadow">
+            ← Back to Home
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-white/10">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-saffron to-marigold text-midnight flex items-center justify-center text-2xl font-bold shadow-lg">
+            🤖
+          </div>
+          <div>
+            <h2 class="text-2xl font-extrabold text-white">Play vs SwarAI</h2>
+            <p class="text-xs text-slate-400">Practice Bollywood Antakshari solo against our smart AI opponent.</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Your Name</label>
+              <input id="aiPlayerName" type="text" maxlength="16" value="Player" class="w-full px-4 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm text-white focus:border-marigold focus:outline-none" placeholder="Enter your name" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">AI Difficulty</label>
+              <select id="aiDifficulty" class="w-full px-4 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm text-white focus:border-marigold focus:outline-none">
+                <option value="easy">Easy (Slow & Chill)</option>
+                <option value="medium" selected>Medium (Balanced)</option>
+                <option value="hard">Hard (Fast & Smart)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">Game Mode</label>
+            <select id="aiModeSelect" onchange="toggleAiCategoryRow()" class="w-full px-4 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm text-white focus:border-marigold focus:outline-none">
+              <option value="songs">🎵 Gaane ke Naam (Type Song)</option>
+              <option value="voice">🎤 Real Gaana Gaao (Voice)</option>
+              <option value="category">🗂️ Categories ki Chain</option>
+            </select>
+          </div>
+
+          <div id="aiCategoryRow" class="hidden">
+            <label class="block text-xs text-slate-400 mb-1.5">Category</label>
+            <select id="aiCategorySelect" class="w-full px-4 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm text-white focus:border-teal-400 focus:outline-none">
+              <option value="songs">🎵 Gaane (Songs)</option>
+              <option value="movies">🎬 Filmein (Movies)</option>
+              <option value="cities">🏙️ Shehar (Cities)</option>
+              <option value="countries">🌍 Desh (Countries)</option>
+              <option value="animals">🐯 Jaanwar (Animals)</option>
+              <option value="names">🧑 Naam (Names)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Timer per Turn</label>
+              <select id="aiTimerSelect" class="w-full px-4 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm text-white focus:outline-none">
+                <option value="30" selected>30s</option>
+                <option value="45">45s</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1.5">Total Turns</label>
+              <select id="aiRoundsSelect" class="w-full px-4 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm text-white focus:outline-none">
+                <option value="8">8 Turns</option>
+                <option value="12" selected>12 Turns</option>
+                <option value="16">16 Turns</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-3">
+            <button onclick="startAiGame()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-saffron to-marigold text-midnight font-extrabold text-base shadow-lg shadow-orange-500/25 hover:brightness-110 transition">
+              Start AI Match 🚀
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: ROOM LOBBY (MAX 5 PLAYERS) ==================== -->
+    <section id="screenLobby" class="hidden screen-enter">
+      <div class="glass rounded-3xl p-6 sm:p-8">
+        <!-- Prominent Top-Left Back Button -->
+        <div class="mb-4">
+          <button id="btnLobbyBack" onclick="goHome()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition shadow">
+            ← Back to Home
+          </button>
+        </div>
+
+        <!-- Lobby Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-white/10">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <h2 class="text-2xl font-extrabold text-white">Party Room Lobby</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300">Max 5 Players</span>
+            </div>
+            <p class="text-xs text-slate-400">Share the invite code or add local/AI friends to test the full 5-player experience.</p>
+          </div>
+
+          <!-- Invite Code Copy Box -->
+          <div class="flex items-center gap-2 bg-white/5 border border-white/15 rounded-2xl px-4 py-2.5">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Invite Code</div>
+              <div id="lobbyRoomCode" class="font-mono font-extrabold text-lg tracking-widest text-marigold">SWAR99</div>
+            </div>
+            <button onclick="copyRoomCode()" class="ml-2 px-3 py-2 rounded-xl bg-marigold text-midnight font-bold text-xs hover:brightness-110 transition">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Player Slots (Left 2 cols) -->
+          <div class="lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-200">Players (<span id="lobbyPlayerCount">1</span>/5)</h3>
+              <button id="btnAddFriend" onclick="addSimulatedPlayer()" class="px-3 py-1.5 rounded-xl bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold hover:bg-teal-500/30 transition">
+                + Add Friend / Bot
+              </button>
+            </div>
+            <div id="lobbyPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Room Settings (Right col) -->
+          <div class="glass-soft rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <h3 class="text-sm font-bold text-white">Match Settings</h3>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1.5">Game Mode</label>
+                <select id="lobbyModeSelect" onchange="toggleLobbyCategoryRow()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm focus:border-marigold focus:outline-none">
+                  <option value="songs">🎵 Gaane ke Naam</option>
+                  <option value="voice">🎤 Real Gaana Gaao (Voice)</option>
+                  <option value="category">🗂️ Categories ki Chain</option>
+                </select>
+              </div>
+
+              <div id="lobbyCategoryRow" class="hidden">
+                <label class="block text-xs text-slate-400 mb-1.5">Category</label>
+                <select id="lobbyCategorySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm focus:border-teal-400 focus:outline-none">
+                  <option value="songs">🎵 Gaane (Songs)</option>
+                  <option value="movies">🎬 Filmein (Movies)</option>
+                  <option value="cities">🏙️ Shehar (Cities)</option>
+                  <option value="countries">🌍 Desh (Countries)</option>
+                  <option value="animals">🐯 Jaanwar (Animals)</option>
+                  <option value="names">🧑 Naam (Names)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1.5">Timer</label>
+                  <select id="lobbyTimerSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm focus:outline-none">
+                    <option value="30" selected>30s</option>
+                    <option value="45">45s</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1.5">Rounds</label>
+                  <select id="lobbyRoundsSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#161d42] border border-white/15 text-sm focus:outline-none">
+                    <option value="8">8 Turns</option>
+                    <option value="12" selected>12 Turns</option>
+                    <option value="16">16 Turns</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <button onclick="startRoomGame()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-saffron to-marigold text-midnight font-extrabold text-sm shadow-lg shadow-orange-500/25 hover:brightness-110 transition">
+                Start Game 🚀
+              </button>
+              <button onclick="goHome()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-slate-300 transition">
+                Leave Room
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: ACTIVE GAMEPLAY ==================== -->
+    <section id="screenGame" class="hidden screen-enter">
+      <!-- Top Game Meta Bar with Prominent Top-Left Back / Exit Game Button -->
+      <div class="sticky top-16 z-30 flex flex-wrap items-center justify-between gap-3 mb-4 py-2 px-3 rounded-2xl bg-[#0b0f24]/90 backdrop-blur-md border border-white/10">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="btnGameBack" type="button" onclick="confirmExitGame()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/60 text-rose-100 font-bold text-xs sm:text-sm transition shadow cursor-pointer">
+            ← Back / Exit Game
+          </button>
+          <span id="gameModeBadge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+            ⌨️ Type Song
+          </span>
+          <span id="gameTurnBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 border border-white/10">
+            Turn 1 / 10
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Main Gameplay Arena (Left 2 cols) -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="glass rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+            <!-- Timer Bar -->
+            <div class="mb-5">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold text-slate-300">
+                  Turn: <strong id="activePlayerName" class="text-marigold">Aarav</strong>
+                  <span id="aiThinkingPill" class="hidden ml-2 px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] animate-pulse">AI soch raha hai...</span>
+                </span>
+                <span id="timerText" class="font-mono font-bold text-amber-300">30s</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                <div id="timerBar" class="h-full bg-gradient-to-r from-teal-400 via-marigold to-saffron transition-all duration-300" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Current Starting Letter Showcase -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-white/5 via-amber-500/10 to-white/5 border border-amber-400/25 mb-5">
+              <div class="text-center sm:text-left">
+                <div class="text-[11px] uppercase tracking-widest text-amber-300 font-bold mb-1">Starting Akshar</div>
+                <div class="text-sm text-slate-300">
+                  Is letter se shuru karo:
+                  <span id="lastWordRef" class="block text-xs text-slate-400 mt-0.5">Opening turn!</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-saffron to-marigold text-midnight flex items-center justify-center font-hindi font-extrabold text-3xl sm:text-4xl shadow-xl shadow-orange-500/30">
+                  <span id="currentLetterHi">क</span>
+                </div>
+                <div class="text-left">
+                  <div class="text-[10px] text-slate-400 uppercase">Hinglish</div>
+                  <div id="currentLetterEn" class="font-extrabold text-2xl text-teal-300">K</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dedicated On-Screen AI Move Banner (Any Category) -->
+            <div id="aiMoveBanner" class="hidden mb-4 px-4 py-3 rounded-2xl bg-teal-500/15 border border-teal-400/40 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-lg bg-teal-400 text-midnight font-extrabold text-[11px] shrink-0">🤖 AI MOVE</span>
+                <span id="aiMoveText" class="text-slate-100 font-hindi truncate"></span>
+              </div>
+              <span id="aiMoveMeta" class="text-[11px] font-bold text-teal-300 shrink-0"></span>
+            </div>
+
+            <!-- MODE A / C: TEXT INPUT PANEL -->
+            <div id="textPlayPanel" class="space-y-3">
+              <form id="answerForm" onsubmit="submitAnswer(event)" class="flex flex-col sm:flex-row gap-2.5">
+                <input id="answerInput" type="text" autocomplete="off"
+                  class="flex-1 px-4 py-3.5 rounded-2xl bg-white/5 border border-white/15 focus:border-marigold focus:outline-none text-base placeholder:text-slate-500 font-hindi"
+                  placeholder="Gaana ya word type karo..." />
+                <button id="btnSubmitAnswer" type="submit"
+                  class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-cyan-400 text-midnight font-extrabold text-sm hover:brightness-110 active:scale-[0.98] transition whitespace-nowrap">
+                  Submit →
+                </button>
+              </form>
+
+              <!-- Hint Display -->
+              <div id="hintBox" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs sm:text-sm text-amber-200 flex items-center justify-between gap-2">
+                <span id="hintText"></span>
+                <button type="button" onclick="useHintText()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-midnight font-bold text-[11px] whitespace-nowrap">Use</button>
+              </div>
+
+              <!-- Quick Lifelines Row -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btnHint" type="button" onclick="showHint()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold hover:bg-amber-500/25 transition">
+                    💡 Hint (<span id="hintCount">5</span>)
+                  </button>
+                  <button type="button" onclick="openBuyHintsModal()" class="px-3.5 py-2 rounded-xl bg-teal-500/15 border border-teal-400/35 text-teal-200 text-xs font-semibold hover:bg-teal-500/25 transition">
+                    🛒 + Extra Hints
+                  </button>
+                  <button type="button" onclick="skipTurn(true)" class="px-3.5 py-2 rounded-xl bg-white/5 border border-white/15 text-slate-300 text-xs font-semibold hover:bg-white/10 transition">
+                    ⏭️ Skip / Tie-Breaker
+                  </button>
+                </div>
+                <span id="inputScriptTip" class="text-[11px] text-slate-400">Accepts both हिंदी & Hinglish!</span>
+              </div>
+            </div>
+
+            <!-- MODE B: VOICE + PEER JUDGE PANEL -->
+            <div id="voicePlayPanel" class="hidden space-y-4">
+              <div class="flex flex-col items-center justify-center p-5 rounded-2xl bg-white/5 border border-white/10 text-center">
+                <button id="btnMic" type="button" onclick="toggleVoiceRecording()" class="w-20 h-20 rounded-full bg-gradient-to-br from-saffron to-marigold text-midnight flex items-center justify-center text-3xl shadow-lg hover:scale-105 transition mb-3">
+                  🎤
+                </button>
+                <div id="voiceWave" class="hidden items-center justify-center gap-1.5 h-8 mb-2">
+                  <div class="wave-bar" style="animation-delay:0s"></div>
+                  <div class="wave-bar" style="animation-delay:0.15s"></div>
+                  <div class="wave-bar" style="animation-delay:0.3s"></div>
+                  <div class="wave-bar" style="animation-delay:0.45s"></div>
+                  <div class="wave-bar" style="animation-delay:0.2s"></div>
+                </div>
+                <div id="voiceStatusText" class="text-sm font-semibold text-amber-200">
+                  Mic dabao aur "<span id="voiceLetterInline">क</span>" se gaana gaao!
+                </div>
+                <div id="voiceTranscript" class="text-xs text-slate-400 mt-1 italic min-h-[18px]"></div>
+              </div>
+
+              <!-- Optional quick note for next letter -->
+              <input id="voiceSongNote" type="text" class="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/15 text-sm placeholder:text-slate-500 focus:border-marigold focus:outline-none font-hindi" placeholder="(Optional) Gaane ka naam likho taaki next letter auto-set ho" />
+
+              <!-- Peer Judging Controls -->
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="judgeVoice(10)" class="py-3 px-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs sm:text-sm hover:bg-emerald-500/30 transition">
+                  ✅ Sahi Gaaya<br /><span class="text-[11px] font-semibold opacity-80">+10 pts</span>
+                </button>
+                <button type="button" onclick="judgeVoice(5)" class="py-3 px-2 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-xs sm:text-sm hover:bg-amber-500/30 transition">
+                  👍 Half Sahi<br /><span class="text-[11px] font-semibold opacity-80">+5 pts</span>
+                </button>
+                <button type="button" onclick="judgeVoice(0)" class="py-3 px-2 rounded-2xl bg-white/5 border border-white/15 text-slate-300 font-bold text-xs sm:text-sm hover:bg-white/10 transition">
+                  ⏭️ Skip / Tie<br /><span class="text-[11px] font-semibold opacity-80">+0 pts</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chain Timeline / History -->
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-white">Chain Timeline</h3>
+              <span id="chainCount" class="text-xs text-slate-400">0 entries</span>
+            </div>
+            <div id="chainHistory" class="flex flex-wrap items-center gap-2 max-h-44 overflow-y-auto pr-1">
+              <span class="text-xs text-slate-500 italic">Chain abhi shuru hogi...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Scoreboard Sidebar (Right col) -->
+        <div class="glass rounded-3xl p-5 h-fit">
+          <h3 class="text-sm font-bold text-white mb-3 flex items-center justify-between">
+            <span>Live Scoreboard</span>
+            <span class="text-[11px] text-teal-300 font-semibold">Ranked</span>
+          </h3>
+          <div id="liveScoreboard" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: GAME OVER / PODIUM ==================== -->
+    <section id="screenGameOver" class="hidden screen-enter max-w-2xl mx-auto">
+      <div class="glass rounded-3xl p-6 sm:p-10 text-center">
+        <div class="text-5xl mb-2">🏆</div>
+        <h2 class="text-3xl font-extrabold bg-gradient-to-r from-amber-200 via-marigold to-orange-400 bg-clip-text text-transparent mb-1">
+          Antakshari Champion!
+        </h2>
+        <p id="winnerSubtitle" class="text-slate-300 text-sm mb-6">Shandar performance!</p>
+
+        <div id="finalLeaderboard" class="space-y-2.5 text-left mb-7"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="playAgain()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-saffron to-marigold text-midnight font-extrabold text-sm shadow-lg shadow-orange-500/25 hover:brightness-110 transition">
+            🔄 Play Again
+          </button>
+          <button onclick="goHome()" class="px-6 py-3 rounded-2xl bg-white/10 border border-white/15 hover:bg-white/15 font-bold text-sm transition">
+            🏠 Back to Home
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== JOIN ROOM MODAL ==================== -->
+  <div id="joinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="glass rounded-3xl p-6 w-full max-w-sm border border-white/15 screen-enter">
+      <h3 class="text-xl font-bold text-white mb-1">Join Room</h3>
+      <p class="text-xs text-slate-400 mb-4">Apne dost ka 6-character invite code enter karo.</p>
+      <input id="joinCodeInput" type="text" maxlength="6" uppercase class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 font-mono text-center text-lg uppercase tracking-widest focus:border-teal-400 focus:outline-none mb-3" placeholder="SWAR99" />
+      <input id="joinNameInput" type="text" maxlength="16" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm focus:border-teal-400 focus:outline-none mb-4" placeholder="Aapka Naam" value="Riya" />
+      <div class="flex gap-2">
+        <button onclick="confirmJoinRoom()" class="flex-1 py-2.5 rounded-xl bg-teal-400 text-midnight font-bold text-sm hover:brightness-110 transition">
+          Join Now
+        </button>
+        <button onclick="closeJoinModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-semibold transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BUY EXTRA HINTS MODAL (PAID PACKS) ==================== -->
+  <div id="buyHintsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass rounded-3xl p-6 w-full max-w-md border border-amber-400/30 screen-enter">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xl font-extrabold text-amber-300">💡 Extra Hints Chahiye?</h3>
+        <button onclick="closeBuyHintsModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+        Aapke <strong>5 free hints</strong> khatam ho gaye hain! Neeche se pack choose karo—payment confirm hote hi hints automatically add ho jayenge.
+      </p>
+
+      <div class="space-y-2.5 mb-4">
+        <!-- Merchant UPI / Payment Setup -->
+        <div class="p-3 rounded-2xl bg-white/5 border border-white/15 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-teal-300">🏦 Aapka Payout / UPI Setup</span>
+            <button type="button" onclick="saveMerchantSettings()" class="px-2.5 py-1 rounded-lg bg-teal-400 text-midnight font-bold text-[10px] hover:brightness-110 transition">
+              Save
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="merchantUpiInput" type="text" placeholder="apki-upi@okaxis" class="px-2.5 py-1.5 rounded-lg bg-[#101633] border border-white/15 text-xs text-white focus:border-teal-400 focus:outline-none" />
+            <input id="merchantRazorpayInput" type="text" placeholder="Razorpay Key (optional)" class="px-2.5 py-1.5 rounded-lg bg-[#101633] border border-white/15 text-xs text-white focus:border-teal-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <button type="button" onclick="purchaseHints(5, 19)" class="w-full p-3.5 rounded-2xl bg-white/5 hover:bg-amber-500/15 border border-white/15 hover:border-amber-400/50 flex items-center justify-between transition">
+          <div class="text-left">
+            <div class="font-bold text-sm text-white">5 Extra Hints</div>
+            <div class="text-[11px] text-slate-400">Starter Pack • Instant Unlock</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-marigold text-midnight font-extrabold text-sm">₹19</span>
+        </button>
+
+        <button type="button" onclick="purchaseHints(10, 29)" class="w-full p-3.5 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border-2 border-amber-400/50 flex items-center justify-between transition">
+          <div class="text-left">
+            <div class="font-bold text-sm text-amber-200">10 Extra Hints <span class="text-[10px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">BEST VALUE</span></div>
+            <div class="text-[11px] text-slate-300">Party Pack • Instant Unlock</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-marigold text-midnight font-extrabold text-sm">₹29</span>
+        </button>
+
+        <button type="button" onclick="purchaseHints(25, 49)" class="w-full p-3.5 rounded-2xl bg-white/5 hover:bg-teal-500/15 border border-white/15 hover:border-teal-400/50 flex items-center justify-between transition">
+          <div class="text-left">
+            <div class="font-bold text-sm text-white">25 Extra Hints</div>
+            <div class="text-[11px] text-slate-400">Pro Antakshari Pack</div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-teal-400 text-midnight font-extrabold text-sm">₹49</span>
+        </button>
+      </div>
+
+      <!-- Live UPI Deep-Link & Auto-Credit Box -->
+      <div id="upiCheckoutBox" class="hidden p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/40 mb-3 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="upiCheckoutSummary" class="font-bold text-amber-200"></span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Direct UPI</span>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <img id="upiQrImg" alt="UPI QR" class="w-24 h-24 rounded-xl bg-white p-1 shrink-0" onerror="this.style.display='none'" />
+          <div class="flex-1 space-y-2 w-full">
+            <a id="upiPayLink" href="#" target="_blank" rel="noopener" class="block w-full text-center py-2 px-3 rounded-xl bg-gradient-to-r from-saffron to-marigold text-midnight font-extrabold text-xs hover:brightness-110 transition">
+              📲 Pay via UPI App
+            </a>
+            <button type="button" onclick="confirmUpiPaymentAndCredit()" class="w-full py-2 px-3 rounded-xl bg-emerald-400 text-midnight font-extrabold text-xs hover:brightness-110 transition">
+              ✅ Payment Done — Auto Add Hints
+            </button>
+          </div>
+        </div>
+        <input id="upiRefInput" type="text" maxlength="24" placeholder="UPI Ref / UTR ID (e.g. 635719284012)" class="w-full px-3 py-2 rounded-xl bg-[#101633] border border-white/15 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+      </div>
+
+      <div class="p-3 rounded-xl bg-black/30 border border-white/10 text-[11px] text-slate-400 leading-relaxed mb-3">
+        🔒 <strong>Matlab:</strong> Sirf HTML file se UPI app/QR khul kar paise bheje ja sakte hain, lekin koi bhi user bina pay kiye <em>Payment Done</em> daba sakta hai—pakki verification ke liye backend/Razorpay zaroori hai.
+      </div>
+
+      <button onclick="closeBuyHintsModal()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-slate-200 transition">
+        Baad Mein
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 3. APP STATE & I18N (English | हिंदी)
+    // =========================================================================
+    const state = {
+      script: 'en', // 'en' | 'hi'
+      selectedMode: 'songs', // 'songs' | 'voice' | 'category'
+      selectedCategory: 'songs', // 'songs' | 'movies' | 'cities' | 'animals' | 'names'
+      roomCode: 'SWAR99',
+      lobbyPlayers: [],
+      game: null, // active game object
+      timerInterval: null,
+      recognition: null,
+      isRecording: false,
+      lastHintItem: null,
+      shownHints: new Set(),
+      pendingHintOrder: null,
+      merchant: {
+        upiId: localStorage.getItem('swarchain_upi') || '7351190064@ptyes',
+        razorpayKey: localStorage.getItem('swarchain_rzp') || '',
+      },
+    };
+
+    const DATA = {
+      songs: [
+        { hi: 'कल हो ना हो', en: 'Kal Ho Naa Ho' },
+        { hi: 'तुम ही हो', en: 'Tum Hi Ho' },
+        { hi: 'हो गया है तुझको', en: 'Ho Gaya Hai Tujhko' },
+        { hi: 'केसरिया', en: 'Kesariya' },
+        { hi: 'चन्ना मेरेया', en: 'Channa Mereya' },
+        { hi: 'दिल दियां गल्लां', en: 'Dil Diyan Gallan' },
+        { hi: 'लग जा गले', en: 'Lag Ja Gale' },
+        { hi: 'पहला नशा', en: 'Pehla Nasha' },
+        { hi: 'तेरा बन जाऊंगा', en: 'Tera Ban Jaunga' },
+        { hi: 'रांझा', en: 'Ranjha' },
+        { hi: 'बदतमीज दिल', en: 'Badtameez Dil' },
+        { hi: 'सूरज हुआ मद्धम', en: 'Suraj Hua Maddham' },
+        { hi: 'अगर तुम साथ हो', en: 'Agar Tum Saath Ho' },
+        { hi: 'मुस्कुराने की वजह', en: 'Muskurane Ki Wajah' },
+        { hi: 'हमको हमी से चुरा लो', en: 'Humko Humise Chura Lo' },
+        { hi: 'कबीरा', en: 'Kabira' },
+        { hi: 'गलां गूड़ियां', en: 'Gallan Goodiyaan' },
+        { hi: 'जन्म जन्म', en: 'Janam Janam' },
+        { hi: 'नस नस में', en: 'Nas Nas Mein' },
+        { hi: 'प्यार हुआ इकरार हुआ', en: 'Pyaar Hua Ikraar Hua' },
+        { hi: 'बाहों के दरमियान', en: 'Bahon Ke Darmiyan' },
+        { hi: 'यह रातें यह मौसम', en: 'Yeh Raatein Yeh Mausam' },
+        { hi: 'राहों में उनसे मुलाकात', en: 'Raahon Mein Unse Mulaqat' },
+        { hi: 'सुन रहा है ना तू', en: 'Sunn Raha Hai Na Tu' },
+        { hi: 'हमारी अधूरी कहानी', en: 'Hamari Adhuri Kahani' },
+        { hi: 'इलाही', en: 'Ilahi' },
+        { hi: 'इश्क वाला लव', en: 'Ishq Wala Love' },
+        { hi: 'उड़ जा काले कावा', en: 'Udd Ja Kale Kawa' },
+        { hi: 'एक दो तीन', en: 'Ek Do Teen' },
+        { hi: 'ओ साथी रे', en: 'O Saathi Re' },
+        { hi: 'फर्स्ट क्लास', en: 'First Class' },
+        { hi: 'वंदे मातरम', en: 'Vande Mataram' },
+        { hi: 'जिंगाट', en: 'Zingaat' },
+        { hi: 'ख्वाब', en: 'Khwaab' },
+        { hi: 'नगाड़ा संग ढोल', en: 'Nagada Sang Dhol' },
+        { hi: 'क्वीन', en: 'Queen' },
+        { hi: 'वो पहली बार', en: 'Woh Pehli Baar' },
+      ],
+      movies: [
+        { hi: 'कबीर सिंह', en: 'Kabir Singh' },
+        { hi: 'गली बॉय', en: 'Gully Boy' },
+        { hi: 'दंगल', en: 'Dangal' },
+        { hi: 'लगान', en: 'Lagaan' },
+        { hi: 'बर्फी', en: 'Barfi' },
+        { hi: 'तमाशा', en: 'Tamasha' },
+        { hi: 'दिलवाले', en: 'Dilwale' },
+        { hi: 'स्वदेस', en: 'Swades' },
+        { hi: 'चक दे इंडिया', en: 'Chak De India' },
+        { hi: 'रंग दे बसंती', en: 'Rang De Basanti' },
+        { hi: 'शोले', en: 'Sholay' },
+        { hi: 'जवान', en: 'Jawan' },
+        { hi: 'पठान', en: 'Pathaan' },
+        { hi: 'रॉकस्टार', en: 'Rockstar' },
+        { hi: 'बजरंगी भाईजान', en: 'Bajrangi Bhaijaan' },
+        { hi: 'इश्क', en: 'Ishq' },
+        { hi: 'इशकजादे', en: 'Ishaqzaade' },
+        { hi: 'इंग्लिश विंग्लिश', en: 'English Vinglish' },
+        { hi: 'अंधाधुन', en: 'Andhadhun' },
+        { hi: 'उरी', en: 'Uri' },
+        { hi: 'ओमकारा', en: 'Omkara' },
+        { hi: 'फना', en: 'Fanaa' },
+        { hi: 'हेरा फेरी', en: 'Hera Pheri' },
+        { hi: 'हम आपके हैं कौन', en: 'Hum Aapke Hain Koun' },
+        { hi: 'हम दिल दे चुके सनम', en: 'Hum Dil De Chuke Sanam' },
+        { hi: 'हैदर', en: 'Haider' },
+        { hi: 'हाईवे', en: 'Highway' },
+        { hi: 'हॉलिडे', en: 'Holiday' },
+        { hi: 'हाउसफुल', en: 'Housefull' },
+        { hi: 'हम तुम', en: 'Hum Tum' },
+        { hi: 'हिचकी', en: 'Hichki' },
+        { hi: 'हंगामा', en: 'Hungama' },
+        { hi: 'हीरो', en: 'Hero' },
+        { hi: 'हलचल', en: 'Hulchul' },
+        { hi: 'हम साथ साथ हैं', en: 'Hum Saath Saath Hain' },
+        { hi: 'हसी तो फंसी', en: 'Hasee Toh Phasee' },
+        { hi: 'मसान', en: 'Masaan' },
+        { hi: 'नीरजा', en: 'Neerja' },
+        { hi: 'क्वीन', en: 'Queen' },
+        { hi: 'वेक अप सिड', en: 'Wake Up Sid' },
+        { hi: 'जिंदगी ना मिलेगी दोबारा', en: 'Zindagi Na Milegi Dobara' },
+        { hi: 'ये जवानी है दीवानी', en: 'Yeh Jawaani Hai Deewani' },
+        { hi: 'अवतार', en: 'Avatar' },
+        { hi: 'अवेंजर्स', en: 'Avengers' },
+        { hi: 'बैटमैन', en: 'Batman' },
+        { hi: 'ब्लैक पैंथर', en: 'Black Panther' },
+        { hi: 'कैप्टन अमेरिका', en: 'Captain America' },
+        { hi: 'कोको', en: 'Coco' },
+        { hi: 'ड्यून', en: 'Dune' },
+        { hi: 'डेडपूल', en: 'Deadpool' },
+        { hi: 'ईटी', en: 'ET' },
+        { hi: 'फ्रोजन', en: 'Frozen' },
+        { hi: 'फाइंडिंग निमो', en: 'Finding Nemo' },
+        { hi: 'ग्लेडिएटर', en: 'Gladiator' },
+        { hi: 'गॉडफादर', en: 'Godfather' },
+        { hi: 'हैरी पॉटर', en: 'Harry Potter' },
+        { hi: 'इनसेप्शन', en: 'Inception' },
+        { hi: 'इंटरस्टेलर', en: 'Interstellar' },
+        { hi: 'जोकर', en: 'Joker' },
+        { hi: 'जुरासिक पार्क', en: 'Jurassic Park' },
+        { hi: 'कुंग फू पांडा', en: 'Kung Fu Panda' },
+        { hi: 'लायन किंग', en: 'Lion King' },
+        { hi: 'लॉर्ड ऑफ द रिंग्स', en: 'Lord of the Rings' },
+        { hi: 'मैट्रिक्स', en: 'Matrix' },
+        { hi: 'मिनियंस', en: 'Minions' },
+        { hi: 'नारनिया', en: 'Narnia' },
+        { hi: 'ओपेनहाइमर', en: 'Oppenheimer' },
+        { hi: 'पैरासाइट', en: 'Parasite' },
+        { hi: 'पायरेट्स ऑफ द कैरेबियन', en: 'Pirates of the Caribbean' },
+        { hi: 'क्वांटम ऑफ सोलेस', en: 'Quantum of Solace' },
+        { hi: 'रॉकी', en: 'Rocky' },
+        { hi: 'स्पाइडर-मैन', en: 'Spider-Man' },
+        { hi: 'स्टार वार्स', en: 'Star Wars' },
+        { hi: 'सुपरमैन', en: 'Superman' },
+        { hi: 'टाइटैनिक', en: 'Titanic' },
+        { hi: 'टर्मिनेटर', en: 'Terminator' },
+        { hi: 'ट्रांसफॉर्मर्स', en: 'Transformers' },
+        { hi: 'अप', en: 'Up' },
+        { hi: 'वेनम', en: 'Venom' },
+        { hi: 'वंडर वुमन', en: 'Wonder Woman' },
+        { hi: 'एक्स-मेन', en: 'X-Men' },
+        { hi: 'योर नेम', en: 'Your Name' },
+        { hi: 'जूटोपिया', en: 'Zootopia' },
+      ],
+      cities: [
+        { hi: 'कानपुर', en: 'Kanpur' },
+        { hi: 'रामपुर', en: 'Rampur' },
+        { hi: 'मुंबई', en: 'Mumbai' },
+        { hi: 'जयपुर', en: 'Jaipur' },
+        { hi: 'लखनऊ', en: 'Lucknow' },
+        { hi: 'दिल्ली', en: 'Delhi' },
+        { hi: 'पुणे', en: 'Pune' },
+        { hi: 'भोपाल', en: 'Bhopal' },
+        { hi: 'सूरत', en: 'Surat' },
+        { hi: 'नागपुर', en: 'Nagpur' },
+        { hi: 'गोरखपुर', en: 'Gorakhpur' },
+        { hi: 'चंडीगढ़', en: 'Chandigarh' },
+        { hi: 'बनारस', en: 'Banaras' },
+        { hi: 'हरिद्वार', en: 'Haridwar' },
+        { hi: 'उदयपुर', en: 'Udaipur' },
+        { hi: 'आगरा', en: 'Agra' },
+        { hi: 'अहमदाबाद', en: 'Ahmedabad' },
+        { hi: 'इंदौर', en: 'Indore' },
+        { hi: 'एलोरा', en: 'Ellora' },
+        { hi: 'ऊटी', en: 'Ooty' },
+        { hi: 'फरीदाबाद', en: 'Faridabad' },
+        { hi: 'कोलकाता', en: 'Kolkata' },
+        { hi: 'क्वेटा', en: 'Quetta' },
+        { hi: 'तिरुवनंतपुरम', en: 'Thiruvananthapuram' },
+        { hi: 'वाराणसी', en: 'Varanasi' },
+        { hi: 'वारंगल', en: 'Warangal' },
+        { hi: 'यमुनानगर', en: 'Yamunanagar' },
+        { hi: 'झांसी', en: 'Jhansi' },
+        { hi: 'जिरकपुर', en: 'Zirakpur' },
+        { hi: 'एम्स्टर्डम', en: 'Amsterdam' },
+        { hi: 'बैंकॉक', en: 'Bangkok' },
+        { hi: 'बर्लिन', en: 'Berlin' },
+        { hi: 'शिकागो', en: 'Chicago' },
+        { hi: 'दुबई', en: 'Dubai' },
+        { hi: 'हॉन्ग कॉन्ग', en: 'Hong Kong' },
+        { hi: 'इस्तांबुल', en: 'Istanbul' },
+        { hi: 'लंदन', en: 'London' },
+        { hi: 'लॉस एंजेलिस', en: 'Los Angeles' },
+        { hi: 'मैड्रिड', en: 'Madrid' },
+        { hi: 'मॉस्को', en: 'Moscow' },
+        { hi: 'न्यूयॉर्क', en: 'New York' },
+        { hi: 'ओसाका', en: 'Osaka' },
+        { hi: 'पेरिस', en: 'Paris' },
+        { hi: 'रोम', en: 'Rome' },
+        { hi: 'सियोल', en: 'Seoul' },
+        { hi: 'सिंगापुर', en: 'Singapore' },
+        { hi: 'सिडनी', en: 'Sydney' },
+        { hi: 'टोक्यो', en: 'Tokyo' },
+        { hi: 'टोरंटो', en: 'Toronto' },
+        { hi: 'वेनिस', en: 'Venice' },
+        { hi: 'वियना', en: 'Vienna' },
+        { hi: 'ज़्यूरिख', en: 'Zurich' },
+      ],
+      countries: [
+        { hi: 'भारत', en: 'Bharat' },
+        { hi: 'इंडिया', en: 'India' },
+        { hi: 'जापान', en: 'Japan' },
+        { hi: 'नेपाल', en: 'Nepal' },
+        { hi: 'रूस', en: 'Russia' },
+        { hi: 'कनाडा', en: 'Canada' },
+        { hi: 'फ्रांस', en: 'France' },
+        { hi: 'ब्राजील', en: 'Brazil' },
+        { hi: 'स्पेन', en: 'Spain' },
+        { hi: 'मिस्र', en: 'Egypt' },
+        { hi: 'जर्मनी', en: 'Germany' },
+        { hi: 'चीन', en: 'China' },
+        { hi: 'थाईलैंड', en: 'Thailand' },
+        { hi: 'सिंगापुर', en: 'Singapore' },
+        { hi: 'नॉर्वे', en: 'Norway' },
+        { hi: 'पोलैंड', en: 'Poland' },
+        { hi: 'ऑस्ट्रेलिया', en: 'Australia' },
+        { hi: 'डेनमार्क', en: 'Denmark' },
+        { hi: 'हंगरी', en: 'Hungary' },
+        { hi: 'कतर', en: 'Qatar' },
+        { hi: 'ओमान', en: 'Oman' },
+        { hi: 'यूके', en: 'Ukraine' },
+        { hi: 'वियतनाम', en: 'Vietnam' },
+        { hi: 'यमन', en: 'Yemen' },
+        { hi: 'जिम्बाब्वे', en: 'Zimbabwe' },
+        { hi: 'मेक्सिको', en: 'Mexico' },
+        { hi: 'लेबनान', en: 'Lebanon' },
+        { hi: 'अर्जेंटीना', en: 'Argentina' },
+        { hi: 'ऑस्ट्रिया', en: 'Austria' },
+        { hi: 'बेल्जियम', en: 'Belgium' },
+        { hi: 'चिली', en: 'Chile' },
+        { hi: 'कोलंबिया', en: 'Colombia' },
+        { hi: 'फिनलैंड', en: 'Finland' },
+        { hi: 'ग्रीस', en: 'Greece' },
+        { hi: 'इंडोनेशिया', en: 'Indonesia' },
+        { hi: 'ईरान', en: 'Iran' },
+        { hi: 'आयरलैंड', en: 'Ireland' },
+        { hi: 'इटली', en: 'Italy' },
+        { hi: 'केन्या', en: 'Kenya' },
+        { hi: 'मलेशिया', en: 'Malaysia' },
+        { hi: 'नीदरलैंड्स', en: 'Netherlands' },
+        { hi: 'न्यूजीलैंड', en: 'New Zealand' },
+        { hi: 'पुर्तगाल', en: 'Portugal' },
+        { hi: 'स्वीडन', en: 'Sweden' },
+        { hi: 'स्विट्जरलैंड', en: 'Switzerland' },
+        { hi: 'तुर्की', en: 'Turkey' },
+        { hi: 'अफगानिस्तान', en: 'Afghanistan' },
+      ],
+      countries: [
+        { hi: 'भारत', en: 'Bharat' },
+        { hi: 'इंडिया', en: 'India' },
+        { hi: 'जापान', en: 'Japan' },
+        { hi: 'नेपाल', en: 'Nepal' },
+        { hi: 'रूस', en: 'Russia' },
+        { hi: 'कनाडा', en: 'Canada' },
+        { hi: 'फ्रांस', en: 'France' },
+        { hi: 'ब्राजील', en: 'Brazil' },
+        { hi: 'स्पेन', en: 'Spain' },
+        { hi: 'मिस्र', en: 'Egypt' },
+        { hi: 'जर्मनी', en: 'Germany' },
+        { hi: 'चीन', en: 'China' },
+        { hi: 'थाईलैंड', en: 'Thailand' },
+        { hi: 'सिंगापुर', en: 'Singapore' },
+        { hi: 'नॉर्वे', en: 'Norway' },
+        { hi: 'पोलैंड', en: 'Poland' },
+        { hi: 'ऑस्ट्रेलिया', en: 'Australia' },
+        { hi: 'डेनमार्क', en: 'Denmark' },
+        { hi: 'हंगरी', en: 'Hungary' },
+        { hi: 'कतर', en: 'Qatar' },
+        { hi: 'ओमान', en: 'Oman' },
+        { hi: 'यूके', en: 'Ukraine' },
+        { hi: 'वियतनाम', en: 'Vietnam' },
+        { hi: 'यमन', en: 'Yemen' },
+        { hi: 'जिम्बाब्वे', en: 'Zimbabwe' },
+        { hi: 'मेक्सिको', en: 'Mexico' },
+        { hi: 'लेबनान', en: 'Lebanon' },
+      ],
+      animals: [
+        { hi: 'कबूतर', en: 'Kabootar' },
+        { hi: 'गाय', en: 'Cow' },
+        { hi: 'चीता', en: 'Cheetah' },
+        { hi: 'शेर', en: 'Sher' },
+        { hi: 'बंदर', en: 'Bandar' },
+        { hi: 'भालू', en: 'Bhalu' },
+        { hi: 'हाथी', en: 'Hathi' },
+        { hi: 'मोर', en: 'Mor' },
+        { hi: 'तेंदुआ', en: 'Tendua' },
+        { hi: 'हिरण', en: 'Hiran' },
+        { hi: 'खरगोश', en: 'Khargosh' },
+        { hi: 'जिराफ', en: 'Giraffe' },
+        { hi: 'लोमड़ी', en: 'Lomdi' },
+        { hi: 'मगरमच्छ', en: 'Magarmach' },
+        { hi: 'नेवला', en: 'Nevla' },
+        { hi: 'चींटी', en: 'Ant' },
+        { hi: 'कुत्ता', en: 'Dog' },
+        { hi: 'उल्लू', en: 'Owl' },
+        { hi: 'पेंगुइन', en: 'Penguin' },
+        { hi: 'भेड़िया', en: 'Wolf' },
+        { hi: 'जेब्रा', en: 'Zebra' },
+        { hi: 'याक', en: 'Yak' },
+        { hi: 'लोमड़ी', en: 'Fox' },
+        { hi: 'इगुआना', en: 'Iguana' },
+        { hi: 'यूरियाल', en: 'Urial' },
+        { hi: 'वाइपर', en: 'Viper' },
+        { hi: 'चूहा', en: 'Rat' },
+      ],
+      names: [
+        { hi: 'कबीर', en: 'Kabir' },
+        { hi: 'राहुल', en: 'Rahul' },
+        { hi: 'प्रिया', en: 'Priya' },
+        { hi: 'सोनम', en: 'Sonam' },
+        { hi: 'नेहा', en: 'Neha' },
+        { hi: 'दीपक', en: 'Deepak' },
+        { hi: 'मोहित', en: 'Mohit' },
+        { hi: 'तन्मय', en: 'Tanmay' },
+        { hi: 'लक्ष्मी', en: 'Lakshmi' },
+        { hi: 'हर्ष', en: 'Harsh' },
+        { hi: 'गौरव', en: 'Gaurav' },
+        { hi: 'चेतन', en: 'Chetan' },
+        { hi: 'बबीता', en: 'Babita' },
+        { hi: 'जतिन', en: 'Jatin' },
+        { hi: 'यश', en: 'Yash' },
+        { hi: 'आरव', en: 'Aarav' },
+        { hi: 'अंजलि', en: 'Anjali' },
+        { hi: 'इशान', en: 'Ishaan' },
+        { hi: 'एकता', en: 'Ekta' },
+        { hi: 'ओम', en: 'Om' },
+        { hi: 'उर्वशी', en: 'Urvashi' },
+        { hi: 'फरहान', en: 'Farhan' },
+        { hi: 'विकास', en: 'Vikas' },
+        { hi: 'ज़ोया', en: 'Zoya' },
+        { hi: 'वामन', en: 'Waman' },
+        { hi: 'काशिफ', en: 'Qasim' },
+      ],
+    };
+
+    // Mapping Devanagari base letter -> Hinglish starting letter
+    const HI_TO_EN = {
+      'क':'K','ख':'K','ग':'G','घ':'G','च':'C','छ':'C','ज':'J','झ':'J',
+      'ट':'T','ठ':'T','ड':'D','ढ':'D','ण':'N','त':'T','थ':'T','द':'D','ध':'D','न':'N',
+      'प':'P','फ':'P','ब':'B','भ':'B','म':'M','य':'Y','र':'R','ल':'L','व':'V',
+      'श':'S','ष':'S','स':'S','ह':'H','अ':'A','आ':'A','इ':'I','ई':'I','उ':'U','ऊ':'U','ए':'E','ओ':'O'
+    };
+
+    const PLAYABLE_LETTERS = ['क','ख','ग','च','ज','त','द','न','प','ब','म','य','र','ल','स','ह'];
+
+    const I18N = {
+      en: {
+        heroAi: '🤖 Play vs AI',
+        heroCreate: '🎉 Create Room (Max 5)',
+        heroJoin: '🔑 Join Room',
+        selectModeTitle: 'Choose Your Game Mode',
+        selectModeHint: '👆 Tap a card to select',
+        titleSongs: 'Type Song (Bollywood Antakshari)',
+        descSongs: 'Type Hindi/Bollywood songs starting with the last letter. Includes built-in songs, smart matching, hints & AI.',
+        titleVoice: 'Sing with Voice (Real Antakshari)',
+        descVoice: 'Sing live & friends judge points! Game manages the letter, timer & tie-breaker skip/bonus buttons.',
+        titleCategory: 'Category Chain',
+        descCategory: 'Pick a category below to start the chain: Songs, Movies, Cities, Countries, Animals, or Names.',
+        pickCategory: '📚 Select a Category for the Chain:',
+        selectedPrefix: 'Selected:',
+        categories: {
+          songs: '🎵 Songs',
+          movies: '🎬 Movies',
+          cities: '🏙️ Cities',
+          countries: '🌍 Countries',
+          animals: '🐯 Animals',
+          names: '🧑 Names',
+        },
+        lobbyBack: '← Back to Home',
+        gameBack: '← Back / Exit Game',
+        inputPlaceholder: 'Type song or word (English/Hinglish or हिंदी)...',
+      },
+      hi: {
+        heroAi: '🤖 AI ke Saath Khelo',
+        heroCreate: '🎉 Room Banao (Max 5)',
+        heroJoin: '🔑 Room Join Karo',
+        selectModeTitle: 'Apna Game Mode Chuno',
+        selectModeHint: '👆 Select karne ke liye card tap karo',
+        titleSongs: 'Gaana Type Karo (Bollywood Antakshari)',
+        descSongs: 'Pichle akshar se shuru hone wala Hindi/Bollywood gaana type karo. Built-in songs, hints aur AI ke saath.',
+        titleVoice: 'Aawaaz Mein Gaao (Real Antakshari)',
+        descVoice: 'Live gaao aur dost points dein! Game letter, timer aur skip/tie-breaker manage karega.',
+        titleCategory: 'Category Chain',
+        descCategory: 'Chain shuru karne ke liye neeche category chuno: Songs, Movies, Cities, Countries, Animals ya Names.',
+        pickCategory: '📚 Chain ke liye Category Chuno:',
+        selectedPrefix: 'Chuna gaya:',
+        categories: {
+          songs: '🎵 Gaane',
+          movies: '🎬 Filmein',
+          cities: '🏙️ Shehar',
+          countries: '🌍 Desh',
+          animals: '🐯 Jaanwar',
+          names: '🧑 Naam',
+        },
+        lobbyBack: '← Home par Wapas',
+        gameBack: '← Back / Exit Game',
+        inputPlaceholder: 'Gaana ya word type karo (English/Hinglish ya हिंदी)...',
+      },
+    };
+
+    // Returns true when the game should use pure English (A-Z) rules:
+    // English UI selected AND category/mode is NOT songs/voice
+    function isPureEnglishMode() {
+      if (!state.game) return false;
+      return state.script === 'en' && state.game.mode === 'category' && state.game.category !== 'songs';
+    }
+
+    // Extracts the first or last playable base letter (Devanagari or Hinglish)
+    function stripMatrasAndExtract(text, pick = 'last') {
+      if (!text) return 'क';
+      const cleaned = String(text).trim();
+      if (!cleaned) return 'क';
+
+      const chars = [...cleaned];
+      const hiChars = chars.filter(ch => HI_TO_EN[ch]);
+      if (hiChars.length > 0) {
+        return pick === 'first' ? hiChars[0] : hiChars[hiChars.length - 1];
+      }
+
+      // Fallback for Hinglish / English input
+      const letters = cleaned.toUpperCase().replace(/[^A-Z]/g, '');
+      if (!letters) return 'क';
+      const targetEn = pick === 'first' ? letters[0] : letters[letters.length - 1];
+      const found = Object.entries(HI_TO_EN).find(([, en]) => en === targetEn);
+      return found ? found[0] : 'क';
+    }
+
+    function getEnLetter(hiLetter) {
+      return HI_TO_EN[hiLetter] || 'K';
+    }
+
+    // =========================================================================
+    // 2. SOUND EFFECTS (Web Audio API — zero external URLs)
+    // =========================================================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function playTone(freq, duration = 0.14, type = 'sine', vol = 0.08) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { /* Audio disabled safely */ }
+    }
+
+    const sfx = {
+      correct: () => { playTone(523, 0.12); setTimeout(() => playTone(659, 0.14), 90); setTimeout(() => playTone(784, 0.2), 180); },
+      wrong: () => { playTone(220, 0.2, 'sawtooth', 0.06); setTimeout(() => playTone(180, 0.25, 'sawtooth', 0.06), 120); },
+      tick: () => playTone(880, 0.04, 'triangle', 0.03),
+      turn: () => playTone(440, 0.12, 'triangle', 0.06),
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22), i * 120)); }
+    };
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMute').textContent = isMuted ? '🔇' : '🔊';
+      showToast(isMuted ? 'Sound muted' : 'Sound on', 'info');
+    }
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    const AVATARS = ['🦁', '🦚', '🎧', '🌟', '🐯'];
+    const BOT_NAMES = ['Kavya', 'Rohan', 'Meera', 'Kabir', 'SwarBot'];
+
+    // =========================================================================
+    // 4. INITIALIZATION & UI HELPERS
+    // =========================================================================
+    function initFloatingNotes() {
+      const container = document.getElementById('floatingNotes');
+      const symbols = ['♪', '♫', '♬', '♩', '🎵'];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('div');
+        el.className = 'note-float';
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${(i * 7.5 + Math.random() * 4) % 96}%`;
+        el.style.fontSize = `${18 + Math.random() * 20}px`;
+        el.style.animationDuration = `${12 + Math.random() * 14}s`;
+        el.style.animationDelay = `${-Math.random() * 16}s`;
+        container.appendChild(el);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastContainer');
+      // Prevent duplicate toast spam on rapid clicks
+      if (wrap.lastChild && wrap.lastChild.textContent === msg) return;
+      const colors = {
+        success: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
+        error: 'bg-rose-500/20 border-rose-400/40 text-rose-200',
+        info: 'bg-indigo-950/90 border-amber-400/40 text-amber-100',
+      };
+      const div = document.createElement('div');
+      div.className = `px-4 py-2.5 rounded-2xl border backdrop-blur-md text-xs sm:text-sm font-semibold shadow-xl pointer-events-auto transition ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-6px)';
+        setTimeout(() => div.remove(), 250);
+      }, 2200);
+    }
+
+    function showScreen(id) {
+      ['screenHome', 'screenAiSetup', 'screenLobby', 'screenGame', 'screenGameOver'].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(id);
+      if (target) target.classList.remove('hidden');
+    }
+
+    function goHome() {
+      stopTimer();
+      stopVoiceRecording();
+      showScreen('screenHome');
+    }
+
+    function setScript(lang) {
+      state.script = lang;
+      const hiBtn = document.getElementById('btnScriptHi');
+      const enBtn = document.getElementById('btnScriptEn');
+      if (lang === 'hi') {
+        hiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-marigold text-midnight shadow transition';
+        enBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        enBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-400 text-midnight shadow transition';
+        hiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      }
+
+      const t = I18N[lang];
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+      setTxt('btnHeroAi', t.heroAi);
+      setTxt('btnHeroCreate', t.heroCreate);
+      setTxt('btnHeroJoin', t.heroJoin);
+      setTxt('lblSelectModeTitle', t.selectModeTitle);
+      setTxt('lblSelectModeHint', t.selectModeHint);
+      setTxt('titleModeSongs', t.titleSongs);
+      setTxt('descModeSongs', t.descSongs);
+      setTxt('titleModeVoice', t.titleVoice);
+      setTxt('descModeVoice', t.descVoice);
+      setTxt('titleModeCategory', t.titleCategory);
+      setTxt('descModeCategory', t.descCategory);
+      setTxt('lblPickCategory', t.pickCategory);
+      setTxt('btnLobbyBack', t.lobbyBack);
+      setTxt('btnGameBack', t.gameBack);
+
+      renderFrontCategoryPills();
+
+      const input = document.getElementById('answerInput');
+      if (input) input.placeholder = t.inputPlaceholder;
+
+      if (state.game) {
+        renderChainHistory();
+      }
+    }
+
+    function selectModeCard(mode) {
+      state.selectedMode = mode;
+      const styles = {
+        songs: { border: 'border-marigold', bg: 'bg-amber-500/10', shadow: 'shadow-amber-500/15' },
+        voice: { border: 'border-orange-400', bg: 'bg-orange-500/10', shadow: 'shadow-orange-500/15' },
+        category: { border: 'border-teal-400', bg: 'bg-teal-500/10', shadow: 'shadow-teal-500/15' },
+      };
+
+      ['songs', 'voice', 'category'].forEach(key => {
+        const cap = key.charAt(0).toUpperCase() + key.slice(1);
+        const card = document.getElementById(`cardMode${cap}`);
+        const check = document.getElementById(`checkMode${cap}`);
+        const isMatch = key === mode;
+
+        card.classList.remove('border-marigold', 'border-orange-400', 'border-teal-400', 'bg-amber-500/10', 'bg-orange-500/10', 'bg-teal-500/10', 'shadow-amber-500/15', 'shadow-orange-500/15', 'shadow-teal-500/15', 'border-white/15');
+        if (isMatch) {
+          card.classList.add(styles[key].border, styles[key].bg, styles[key].shadow);
+          check.classList.remove('hidden');
+        } else {
+          card.classList.add('border-white/15');
+          check.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('frontCategoryPanel').classList.toggle('hidden', mode !== 'category');
+      const aiModeSel = document.getElementById('aiModeSelect');
+      if (aiModeSel) aiModeSel.value = mode;
+      const lobbyModeSel = document.getElementById('lobbyModeSelect');
+      if (lobbyModeSel) lobbyModeSel.value = mode;
+      toggleAiCategoryRow();
+      toggleLobbyCategoryRow();
+      renderFrontCategoryPills();
+    }
+
+    function selectFrontCategory(cat) {
+      state.selectedCategory = cat;
+      const aiCatSel = document.getElementById('aiCategorySelect');
+      if (aiCatSel) aiCatSel.value = cat;
+      const lobbyCatSel = document.getElementById('lobbyCategorySelect');
+      if (lobbyCatSel) lobbyCatSel.value = cat;
+      renderFrontCategoryPills();
+      showToast(`${I18N[state.script].selectedPrefix} ${I18N[state.script].categories[cat]}`, 'success');
+    }
+
+    function renderFrontCategoryPills() {
+      const wrap = document.getElementById('frontCategoryPills');
+      const badge = document.getElementById('lblSelectedCategoryBadge');
+      if (!wrap) return;
+      const t = I18N[state.script];
+      const cats = ['songs', 'movies', 'cities', 'countries', 'animals', 'names'];
+      wrap.innerHTML = cats.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button type="button" onclick="selectFrontCategory('${cat}')"
+            class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+              active
+                ? 'bg-teal-400 text-midnight border-teal-300 shadow-lg shadow-teal-500/30 scale-[1.03]'
+                : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10 hover:border-teal-400/60'
+            }">
+            ${active ? '<span>✓</span>' : ''}
+            <span>${t.categories[cat]}</span>
+          </button>
+        `;
+      }).join('');
+      if (badge) {
+        badge.textContent = `${t.selectedPrefix} ${t.categories[state.selectedCategory]}`;
+      }
+    }
+
+    function toggleAiCategoryRow() {
+      const sel = document.getElementById('aiModeSelect');
+      const row = document.getElementById('aiCategoryRow');
+      if (sel && row) row.classList.toggle('hidden', sel.value !== 'category');
+    }
+
+    function toggleLobbyCategoryRow() {
+      const sel = document.getElementById('lobbyModeSelect');
+      const row = document.getElementById('lobbyCategoryRow');
+      if (sel && row) row.classList.toggle('hidden', sel.value !== 'category');
+    }
+
+    function toggleLobbyCategoryRow() {
+      const val = document.getElementById('lobbyModeSelect').value;
+      document.getElementById('lobbyCategoryRow').classList.toggle('hidden', val !== 'category');
+    }
+
+    // =========================================================================
+    // 5. ROOM LOBBY (Max 5 Players)
+    // =========================================================================
+    function generateCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function createRoom() {
+      state.roomCode = generateCode();
+      document.getElementById('lobbyRoomCode').textContent = state.roomCode;
+      state.lobbyPlayers = [
+        { id: 1, name: 'Aarav', avatar: AVATARS[0], isHost: true, ready: true, isAI: false },
+        { id: 2, name: 'Riya', avatar: AVATARS[1], isHost: false, ready: true, isAI: false },
+      ];
+      renderLobbyPlayers();
+      showScreen('screenLobby');
+      showToast(`Room ${state.roomCode} ready! Max 5 players.`, 'success');
+    }
+
+    function openJoinModal() {
+      document.getElementById('joinModal').classList.remove('hidden');
+    }
+
+    function closeJoinModal() {
+      document.getElementById('joinModal').classList.add('hidden');
+    }
+
+    function confirmJoinRoom() {
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      const name = document.getElementById('joinNameInput').value.trim() || 'Guest';
+      if (code.length < 4) {
+        showToast('Please enter a valid invite code.', 'error');
+        return;
+      }
+      state.roomCode = code;
+      document.getElementById('lobbyRoomCode').textContent = code;
+      state.lobbyPlayers = [
+        { id: 1, name: 'Host', avatar: AVATARS[0], isHost: true, ready: true, isAI: false },
+        { id: 2, name, avatar: AVATARS[1], isHost: false, ready: true, isAI: false },
+      ];
+      closeJoinModal();
+      renderLobbyPlayers();
+      showScreen('screenLobby');
+      showToast(`Joined room ${code}!`, 'success');
+    }
+
+    function copyRoomCode() {
+      const code = state.roomCode;
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = code;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+        showToast(`Code "${code}" copied! Share with friends.`, 'success');
+      } catch (e) {
+        showToast(`Room code: ${code}`, 'info');
+      }
+    }
+
+    function addSimulatedPlayer() {
+      if (state.lobbyPlayers.length >= 5) {
+        showToast('Maximum 5 players allowed in a room!', 'error');
+        return;
+      }
+      const idx = state.lobbyPlayers.length;
+      const isAI = idx >= 3;
+      state.lobbyPlayers.push({
+        id: Date.now() + idx,
+        name: BOT_NAMES[idx % BOT_NAMES.length],
+        avatar: AVATARS[idx % AVATARS.length],
+        isHost: false,
+        ready: true,
+        isAI,
+      });
+      renderLobbyPlayers();
+    }
+
+    function removeLobbyPlayer(id) {
+      state.lobbyPlayers = state.lobbyPlayers.filter(p => p.id !== id);
+      renderLobbyPlayers();
+    }
+
+    function toggleReady(id) {
+      const p = state.lobbyPlayers.find(pl => pl.id === id);
+      if (p) p.ready = !p.ready;
+      renderLobbyPlayers();
+    }
+
+    function renameLobbyPlayer(id, val) {
+      const p = state.lobbyPlayers.find(pl => pl.id === id);
+      if (p && val.trim()) p.name = val.trim().slice(0, 14);
+    }
+
+    function renderLobbyPlayers() {
+      const wrap = document.getElementById('lobbyPlayersList');
+      document.getElementById('lobbyPlayerCount').textContent = state.lobbyPlayers.length;
+      document.getElementById('btnAddFriend').disabled = state.lobbyPlayers.length >= 5;
+      wrap.innerHTML = state.lobbyPlayers.map(p => `
+        <div class="glass-soft rounded-2xl p-3.5 flex items-center justify-between gap-2.5 border ${p.ready ? 'border-emerald-400/30' : 'border-white/10'}">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-xl shrink-0">${p.avatar}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <input type="text" value="${p.name}" onchange="renameLobbyPlayer(${p.id}, this.value)" class="bg-transparent font-bold text-sm text-white focus:outline-none focus:border-b border-marigold w-24 sm:w-28" />
+                ${p.isHost ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">HOST</span>' : ''}
+                ${p.isAI ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-400/20 text-teal-300 font-bold">BOT</span>' : ''}
+              </div>
+              <button onclick="toggleReady(${p.id})" class="text-[11px] font-semibold mt-0.5 ${p.ready ? 'text-emerald-300' : 'text-slate-400'}">
+                ${p.ready ? '● Ready' : '○ Not Ready'}
+              </button>
+            </div>
+          </div>
+          ${!p.isHost ? `<button onclick="removeLobbyPlayer(${p.id})" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-xs transition" title="Remove">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. STARTING GAMES (AI Mode & Room Mode)
+    // =========================================================================
+    function openAiSetup() {
+      showScreen('screenAiSetup');
+      toggleAiCategoryRow();
+    }
+
+    function startAiGame() {
+      const name = document.getElementById('aiPlayerName').value.trim() || 'Player';
+      const mode = document.getElementById('aiModeSelect').value;
+      const category = document.getElementById('aiCategorySelect').value;
+      const timerSec = parseInt(document.getElementById('aiTimerSelect').value, 10);
+      const maxTurns = parseInt(document.getElementById('aiRoundsSelect').value, 10);
+      const difficulty = document.getElementById('aiDifficulty').value;
+
+      const players = [
+        { id: 1, name, avatar: '🎧', isAI: false, score: 0, hintsLeft: 5 },
+        { id: 2, name: `SwarAI (${difficulty[0].toUpperCase() + difficulty.slice(1)})`, avatar: '🤖', isAI: true, score: 0, hintsLeft: 0 },
+      ];
+
+      launchGame({ mode, category: mode === 'category' ? category : 'songs', timerSec, maxTurns, players, difficulty, isRoom: false });
+    }
+
+    function startRoomGame() {
+      if (state.lobbyPlayers.length < 2) {
+        showToast('Kam se kam 2 players chahiye game start karne ke liye!', 'error');
+        return;
+      }
+      const mode = document.getElementById('lobbyModeSelect').value;
+      const category = document.getElementById('lobbyCategorySelect').value;
+      const timerSec = parseInt(document.getElementById('lobbyTimerSelect').value, 10);
+      const maxTurns = parseInt(document.getElementById('lobbyRoundsSelect').value, 10);
+
+      const players = state.lobbyPlayers.map(p => ({
+        id: p.id, name: p.name, avatar: p.avatar, isAI: p.isAI, score: 0, hintsLeft: 5
+      }));
+
+      launchGame({ mode, category: mode === 'category' ? category : 'songs', timerSec, maxTurns, players, difficulty: 'medium', isRoom: true });
+    }
+
+    function launchGame(config) {
+      const startLetter = PLAYABLE_LETTERS[Math.floor(Math.random() * PLAYABLE_LETTERS.length)];
+      state.game = {
+        ...config,
+        turnIndex: 0,
+        activePlayerIdx: 0,
+        currentLetter: startLetter,
+        used: new Set(),
+        history: [],
+        timeLeft: config.timerSec,
+      };
+      state.lastHintItem = null;
+      state.shownHints = new Set();
+
+      // Update Mode Badge
+      const labels = {
+        songs: '🎵 Mode A: Gaane ke Naam',
+        voice: '🎤 Mode B: Real Gaana Gaao (Voice)',
+        category: `🗂️ Category: ${config.category.toUpperCase()}`,
+      };
+      document.getElementById('gameModeBadge').textContent = labels[config.mode] || 'Antakshari';
+
+      // Show correct gameplay panel
+      const isVoice = config.mode === 'voice';
+      document.getElementById('textPlayPanel').classList.toggle('hidden', isVoice);
+      document.getElementById('voicePlayPanel').classList.toggle('hidden', !isVoice);
+
+      showScreen('screenGame');
+      setScript(state.script);
+      updateTurnUI();
+    }
+
+    function playAgain() {
+      if (!state.game) return goHome();
+      launchGame({
+        mode: state.game.mode,
+        category: state.game.category,
+        timerSec: state.game.timerSec,
+        maxTurns: state.game.maxTurns,
+        players: state.game.players.map(p => ({ ...p, score: 0, hintsLeft: 5 })),
+        difficulty: state.game.difficulty,
+        isRoom: state.game.isRoom,
+      });
+    }
+
+    function confirmExitGame() {
+      stopTimer();
+      stopVoiceRecording();
+      state.game = null;
+      showScreen('screenHome');
+      showToast('Game exited. Back on Home!', 'info');
+    }
+
+    function advanceTurn() {
+      const g = state.game;
+      if (!g) return;
+      g.turnIndex++;
+      if (g.turnIndex >= g.maxTurns) {
+        endGame();
+        return;
+      }
+      g.activePlayerIdx = (g.activePlayerIdx + 1) % g.players.length;
+      updateTurnUI();
+    }
+
+    function skipTurn(isTieBreaker = false) {
+      const g = state.game;
+      if (!g) return;
+      stopTimer();
+      const pureEn = isPureEnglishMode();
+      g.currentLetter = PLAYABLE_LETTERS[Math.floor(Math.random() * PLAYABLE_LETTERS.length)];
+      const letterLabel = pureEn ? getEnLetter(g.currentLetter) : `"${g.currentLetter}" (${getEnLetter(g.currentLetter)})`;
+      sfx.wrong();
+      showToast(
+        isTieBreaker
+          ? `Skipped / Tie-Breaker! New letter: ${letterLabel}`
+          : `Turn skipped! New letter: ${letterLabel}`,
+        'info'
+      );
+      advanceTurn();
+    }
+
+    // =========================================================================
+    // 7. CORE GAMEPLAY LOOP & VALIDATION
+    // =========================================================================
+    function getActivePlayer() {
+      return state.game.players[state.game.activePlayerIdx];
+    }
+
+    // Helper: Full word/song with the last playable letter highlighted
+    function highlightLastLetter(text) {
+      if (!text) return '';
+      const str = String(text).trim();
+      if (!str) return '';
+      const chars = [...str];
+      let targetIdx = -1;
+      for (let i = chars.length - 1; i >= 0; i--) {
+        if (HI_TO_EN[chars[i]] || /[a-zA-Z]/.test(chars[i])) {
+          targetIdx = i;
+          break;
+        }
+      }
+      if (targetIdx === -1) return str;
+      const before = chars.slice(0, targetIdx).join('');
+      const lastChar = chars[targetIdx];
+      const after = chars.slice(targetIdx + 1).join('');
+      return `${before}<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded-md bg-marigold text-midnight font-extrabold shadow-sm">${lastChar}</span>${after}`;
+    }
+
+    function updateHintButtonUI() {
+      const btn = document.getElementById('btnHint');
+      if (!btn || !state.game) return;
+      const active = getActivePlayer();
+      const left = active.hintsLeft ?? 0;
+      if (left <= 0) {
+        btn.innerHTML = `🛒 Buy Extra Hints (0 left)`;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/30 to-orange-500/30 border border-marigold text-amber-200 text-xs font-bold hover:brightness-110 transition animate-pulse';
+      } else {
+        btn.innerHTML = `💡 Hint (<span id="hintCount">${left}</span>)`;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold hover:bg-amber-500/25 transition';
+      }
+    }
+
+    function updateTurnUI() {
+      const g = state.game;
+      if (!g) return;
+      if (g.turnIndex >= g.maxTurns) {
+        endGame();
+        return;
+      }
+
+      const active = getActivePlayer();
+      const pureEn = isPureEnglishMode();
+      document.getElementById('gameTurnBadge').textContent = `Turn ${g.turnIndex + 1} / ${g.maxTurns}`;
+      document.getElementById('activePlayerName').textContent = active.name;
+      // Show English A-Z letter prominently in Pure English mode
+      const displayLetter = pureEn ? getEnLetter(g.currentLetter) : g.currentLetter;
+      document.getElementById('currentLetterHi').textContent = displayLetter;
+      document.getElementById('currentLetterEn').textContent = getEnLetter(g.currentLetter);
+      document.getElementById('voiceLetterInline').textContent = displayLetter;
+      state.lastHintItem = null;
+      state.shownHints = new Set();
+      updateHintButtonUI();
+      document.getElementById('hintBox').classList.add('hidden');
+      document.getElementById('answerInput').value = '';
+      document.getElementById('voiceSongNote').value = '';
+      document.getElementById('voiceTranscript').textContent = '';
+
+      const lastAi = [...g.history].reverse().find(h => h.isAI);
+      const aiBanner = document.getElementById('aiMoveBanner');
+      if (aiBanner) {
+        if (lastAi) {
+          const word = pureEn ? lastAi.en : (state.script === 'hi' ? lastAi.hi : lastAi.en);
+          const catLabel = g.mode === 'category' ? g.category.toUpperCase() : 'SONGS';
+          document.getElementById('aiMoveText').innerHTML = `<strong class="text-teal-200">${lastAi.by}</strong>: ${highlightLastLetter(word)}`;
+          document.getElementById('aiMoveMeta').textContent = `${catLabel} • +${lastAi.pts} pts`;
+          aiBanner.classList.remove('hidden');
+        } else {
+          aiBanner.classList.add('hidden');
+        }
+      }
+
+      const last = g.history[g.history.length - 1];
+      document.getElementById('lastWordRef').innerHTML = last
+        ? `Previous: ${highlightLastLetter(pureEn ? last.en : (state.script === 'hi' ? last.hi : last.en))}`
+        : (pureEn ? 'Opening turn! Enter your first English word.' : 'Opening turn! Apna pehla gaana/word do.');
+      renderScoreboard();
+      renderChainHistory();
+      startTimer();
+      sfx.turn();
+
+      // Handle AI turn automatically
+      const aiPill = document.getElementById('aiThinkingPill');
+      const input = document.getElementById('answerInput');
+      const submitBtn = document.getElementById('btnSubmitAnswer');
+
+      if (active.isAI) {
+        aiPill.classList.remove('hidden');
+        input.disabled = true;
+        submitBtn.disabled = true;
+        const delay = g.difficulty === 'hard' ? 1100 : g.difficulty === 'medium' ? 1500 : 1900;
+        setTimeout(() => executeAiTurn(), delay);
+      } else {
+        aiPill.classList.add('hidden');
+        input.disabled = false;
+        submitBtn.disabled = false;
+        if (g.mode !== 'voice') input.focus();
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      const g = state.game;
+      g.timeLeft = g.timerSec;
+      const bar = document.getElementById('timerBar');
+      const txt = document.getElementById('timerText');
+      txt.textContent = `${g.timeLeft}s`;
+      bar.style.width = '100%';
+
+      state.timerInterval = setInterval(() => {
+        g.timeLeft--;
+        const pct = Math.max(0, (g.timeLeft / g.timerSec) * 100);
+        bar.style.width = `${pct}%`;
+        txt.textContent = `${Math.max(0, g.timeLeft)}s`;
+
+        if (g.timeLeft <= 5 && g.timeLeft > 0) sfx.tick();
+        if (g.timeLeft <= 0) {
+          stopTimer();
+          if (g.mode === 'voice') {
+            showToast('Time up! Judge score chuno ya Skip karo.', 'info');
+          } else {
+            showToast(`⏰ Time up for ${getActivePlayer().name}!`, 'error');
+            sfx.wrong();
+            advanceTurn();
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function getDictionary() {
+      const g = state.game;
+      return DATA[g.category] || DATA.songs;
+    }
+
+    function findCandidates(hiLetter) {
+      const targetEn = getEnLetter(hiLetter);
+      const dict = getDictionary();
+      const pureEn = isPureEnglishMode();
+      return dict.filter(item => {
+        const keyHi = item.hi.toLowerCase();
+        const keyEn = item.en.toLowerCase();
+        if (state.game.used.has(keyHi) || state.game.used.has(keyEn)) return false;
+        const firstHi = stripMatrasAndExtract(item.hi, 'first');
+        const firstEn = item.en.trim()[0].toUpperCase();
+        return pureEn ? firstEn === targetEn : (firstHi === hiLetter || firstEn === targetEn);
+      });
+    }
+
+    function isGibberish(text) {
+      const clean = text.trim();
+      if (clean.length < 2) return true;
+      // Reject consonant-mash English strings without vowels (e.g. "hdhcdl")
+      const latinOnly = clean.replace(/[^a-zA-Z\s]/g, '');
+      if (latinOnly.length >= 4 && !/[aeiouAEIOU]/.test(latinOnly)) return true;
+      // Reject repeated single char like "aaaa"
+      if (/^(.)\1{2,}$/.test(clean.replace(/\s+/g, ''))) return true;
+      return false;
+    }
+
+    function submitAnswer(e) {
+      e.preventDefault();
+      const g = state.game;
+      if (!g || getActivePlayer().isAI) return;
+      const raw = document.getElementById('answerInput').value.trim();
+      if (!raw) {
+        showToast('Kuch type toh karo!', 'error');
+        return;
+      }
+
+      if (isGibberish(raw)) {
+        sfx.wrong();
+        showToast('Valid gaana ya word likho (gibberish allowed nahi)!', 'error');
+        return;
+      }
+
+      const startHi = stripMatrasAndExtract(raw, 'first');
+      const targetEn = getEnLetter(g.currentLetter);
+      const rawFirstEn = raw[0].toUpperCase();
+
+      // Accept either Devanagari match or Hinglish match
+      const isLetterMatch = startHi === g.currentLetter || rawFirstEn === targetEn;
+      if (!isLetterMatch) {
+        sfx.wrong();
+        showToast(`"${g.currentLetter}" (${targetEn}) se shuru hona chahiye!`, 'error');
+        return;
+      }
+
+      const dict = getDictionary();
+      const match = dict.find(
+        it => it.hi.toLowerCase() === raw.toLowerCase() || it.en.toLowerCase() === raw.toLowerCase()
+      );
+
+      // In Category Chain (except songs), require dictionary match for strict accuracy
+      if (g.mode === 'category' && g.category !== 'songs' && !match) {
+        sfx.wrong();
+        showToast(`Is category (${g.category}) ki valid entry chuno ya Hint lo!`, 'error');
+        return;
+      }
+
+      const entry = match || { hi: raw, en: raw };
+      if (g.used.has(entry.hi.toLowerCase())) {
+        sfx.wrong();
+        showToast('Ye already use ho chuka hai!', 'error');
+        return;
+      }
+
+      const bonus = match ? (g.timeLeft >= g.timerSec * 0.5 ? 12 : 10) : 6;
+      g.used.add(entry.hi.toLowerCase());
+      acceptEntry(entry, bonus, true);
+    }
+
+    function acceptEntry(entry, points, skipAddUsed = false) {
+      const g = state.game;
+      const active = getActivePlayer();
+      const pureEn = isPureEnglishMode();
+      stopTimer();
+      active.score += points;
+      if (!skipAddUsed) g.used.add(entry.hi.toLowerCase());
+      g.history.push({ ...entry, by: active.name, pts: points, isAI: !!active.isAI });
+      g.currentLetter = pureEn
+        ? stripMatrasAndExtract(entry.en, 'last')
+        : stripMatrasAndExtract(entry.hi, 'last');
+      sfx.correct();
+      const nextDisplay = pureEn ? getEnLetter(g.currentLetter) : `"${g.currentLetter}" (${getEnLetter(g.currentLetter)})`;
+      const fullWord = pureEn ? entry.en : (state.script === 'hi' ? entry.hi : entry.en);
+      const who = active.isAI ? `${active.name}: "${fullWord}"` : `"${fullWord}" (+${points} pts!)`;
+      showToast(`${who} • Next: ${nextDisplay}`, 'success');
+      advanceTurn();
+    }
+
+    function executeAiTurn() {
+      const g = state.game;
+      if (!g || !getActivePlayer().isAI) return;
+      const candidates = findCandidates(g.currentLetter);
+
+      if (candidates.length === 0) {
+        showToast(`${getActivePlayer().name} ko gaana nahi mila! +0`, 'info');
+        advanceTurn();
+        return;
+      }
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      acceptEntry(pick, 10);
+    }
+    // Hints (5 Free Hints + Paid Packs Modal)
+    function showHint() {
+      const active = getActivePlayer();
+      if (!active || active.isAI) return;
+      if ((active.hintsLeft ?? 0) <= 0) {
+        openBuyHintsModal();
+        return;
+      }
+      let candidates = findCandidates(state.game.currentLetter);
+      let isFallback = false;
+
+      // Fallback: if all dictionary words for this letter are already used,
+      // still find matching words for that letter instead of leaving the user stuck
+      if (!candidates.length) {
+        const targetEn = getEnLetter(state.game.currentLetter);
+        const dict = getDictionary();
+        const pureEn = isPureEnglishMode();
+        candidates = dict.filter(item => {
+          const firstHi = stripMatrasAndExtract(item.hi, 'first');
+          const firstEn = item.en.trim()[0].toUpperCase();
+          return pureEn ? firstEn === targetEn : (firstHi === state.game.currentLetter || firstEn === targetEn);
+        });
+        isFallback = candidates.length > 0;
+      }
+
+      if (!candidates.length) {
+        const pureEn = isPureEnglishMode();
+        const letterLabel = pureEn ? getEnLetter(state.game.currentLetter) : `"${state.game.currentLetter}" (${getEnLetter(state.game.currentLetter)})`;
+        showToast(`Is letter ${letterLabel} ke liye dictionary mein word nahi hai — Skip try karo!`, 'info');
+        return;
+      }
+
+      // Filter out hints already shown during this turn
+      let pool = candidates.filter(c => !state.shownHints.has(c.hi));
+      if (pool.length === 0) {
+        // If only 1 candidate exists total, don't waste a hint
+        if (candidates.length === 1) {
+          showToast('Is letter ke liye yahi ek hint available hai!', 'info');
+          return;
+        }
+        // Reset cycle so the player can keep seeing hints smoothly
+        state.shownHints.clear();
+        pool = candidates.filter(c => !state.lastHintItem || c.hi !== state.lastHintItem.hi);
+      }
+
+      active.hintsLeft--;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+
+      state.shownHints.add(pick.hi);
+      state.lastHintItem = pick;
+      updateHintButtonUI();
+      const pureEn = isPureEnglishMode();
+      const label = pureEn ? pick.en : (state.script === 'hi' ? pick.hi : pick.en);
+      document.getElementById('hintText').innerHTML = `💡 Try: ${highlightLastLetter(label)}${isFallback ? ' <span class="text-[10px] opacity-75">(already used)</span>' : ''}`;
+      document.getElementById('hintBox').classList.remove('hidden');
+    }
+
+    function openBuyHintsModal() {
+      const upiEl = document.getElementById('merchantUpiInput');
+      const rzpEl = document.getElementById('merchantRazorpayInput');
+      const refEl = document.getElementById('upiRefInput');
+      if (upiEl) upiEl.value = state.merchant.upiId;
+      if (rzpEl) rzpEl.value = state.merchant.razorpayKey;
+      if (refEl) refEl.value = '';
+      document.getElementById('upiCheckoutBox').classList.add('hidden');
+      document.getElementById('buyHintsModal').classList.remove('hidden');
+    }
+
+    function saveMerchantSettings() {
+      const upi = (document.getElementById('merchantUpiInput').value || '').trim();
+      const rzp = (document.getElementById('merchantRazorpayInput').value || '').trim();
+      if (!upi || !upi.includes('@')) {
+        showToast('Valid UPI ID daalo (e.g. name@upi)!', 'error');
+        return;
+      }
+      state.merchant.upiId = upi;
+      state.merchant.razorpayKey = rzp;
+      try {
+        localStorage.setItem('swarchain_upi', upi);
+        localStorage.setItem('swarchain_rzp', rzp);
+      } catch (e) {}
+      showToast(`Payout UPI saved: ${upi}`, 'success');
+    }
+
+    function closeBuyHintsModal() {
+      document.getElementById('buyHintsModal').classList.add('hidden');
+    }
+
+    function purchaseHints(amount, price) {
+      const active = getActivePlayer();
+      if (!active) return;
+      const upiId = (document.getElementById('merchantUpiInput')?.value || state.merchant.upiId || '7351190064@ptyes').trim();
+      state.merchant.upiId = upiId;
+      state.pendingHintOrder = { amount, price, upiId };
+
+      const note = encodeURIComponent(`SwarChain ${amount} Hints`);
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent('SwarChain')}&am=${price}&cu=INR&tn=${note}`;
+
+      const box = document.getElementById('upiCheckoutBox');
+      const summary = document.getElementById('upiCheckoutSummary');
+      const link = document.getElementById('upiPayLink');
+      const qr = document.getElementById('upiQrImg');
+
+      if (summary) summary.textContent = `Pay ₹${price} → ${upiId} (${amount} hints)`;
+      if (link) link.href = upiUrl;
+      if (qr) {
+        qr.style.display = 'block';
+        qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+      }
+      if (box) box.classList.remove('hidden');
+      showToast(`UPI order ready: ₹${price} to ${upiId}`, 'info');
+    }
+
+    function confirmUpiPaymentAndCredit() {
+      const active = getActivePlayer();
+      const order = state.pendingHintOrder;
+      const utr = (document.getElementById('upiRefInput')?.value || '').trim();
+      if (!active || !order) return;
+      if (utr.length < 6) {
+        showToast('Pehle UPI pay karo aur kam se kam 6-digit UTR/Ref ID daalo!', 'error');
+        return;
+      }
+
+      active.hintsLeft = (active.hintsLeft ?? 0) + order.amount;
+      state.pendingHintOrder = null;
+      updateHintButtonUI();
+      closeBuyHintsModal();
+      sfx.correct();
+      showToast(`₹${order.price} (UTR: ${utr}) confirmed! +${order.amount} hints added.`, 'success');
+    }
+
+    function closeBuyHintsModal() {
+      document.getElementById('buyHintsModal').classList.add('hidden');
+    }
+
+    function useHintText() {
+      if (!state.lastHintItem) return;
+      document.getElementById('answerInput').value = state.script === 'hi' ? state.lastHintItem.hi : state.lastHintItem.en;
+      document.getElementById('answerInput').focus();
+    }
+
+    // =========================================================================
+    // 8. MODE B: VOICE + PEER JUDGE
+    // =========================================================================
+    function toggleVoiceRecording() {
+      if (state.isRecording) {
+        stopVoiceRecording();
+        return;
+      }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('btnMic');
+      const wave = document.getElementById('voiceWave');
+      const status = document.getElementById('voiceStatusText');
+      state.isRecording = true;
+      btn.classList.add('mic-recording');
+      wave.classList.remove('hidden');
+      wave.classList.add('flex');
+      status.textContent = 'Listening... gaana gaao!';
+
+      if (SpeechRec) {
+        try {
+          state.recognition = new SpeechRec();
+          state.recognition.lang = 'hi-IN';
+          state.recognition.interimResults = true;
+          state.recognition.onresult = (event) => {
+            const transcript = Array.from(event.results).map(r => r[0].transcript).join('');
+            document.getElementById('voiceTranscript').textContent = `"${transcript}"`;
+            document.getElementById('voiceSongNote').value = transcript;
+          };
+          state.recognition.onerror = () => { /* graceful visual fallback */ };
+          state.recognition.onend = () => stopVoiceRecording();
+          state.recognition.start();
+        } catch (e) { /* fallback */ }
+      } else {
+        document.getElementById('voiceTranscript').textContent = 'Mic visual mode active (browser speech API optional)';
+      }
+    }
+
+    function stopVoiceRecording() {
+      state.isRecording = false;
+      const btn = document.getElementById('btnMic');
+      const wave = document.getElementById('voiceWave');
+      if (btn) btn.classList.remove('mic-recording');
+      if (wave) {
+        wave.classList.add('hidden');
+        wave.classList.remove('flex');
+      }
+      if (state.recognition) {
+        try { state.recognition.stop(); } catch (e) {}
+        state.recognition = null;
+      }
+    }
+
+    function judgeVoice(points) {
+      stopVoiceRecording();
+      const note = document.getElementById('voiceSongNote').value.trim();
+      const g = state.game;
+      const active = getActivePlayer();
+      stopTimer();
+
+      if (points > 0) {
+        active.score += points;
+        sfx.correct();
+        const entry = { hi: note || `🎤 (${g.currentLetter})`, en: note || `🎤 (${getEnLetter(g.currentLetter)})` };
+        g.history.push({ ...entry, by: active.name, pts: points });
+        g.currentLetter = note
+          ? stripMatrasAndExtract(note, 'last')
+          : PLAYABLE_LETTERS[Math.floor(Math.random() * PLAYABLE_LETTERS.length)];
+        showToast(`${active.name} got +${points} pts! Next: "${g.currentLetter}"`, 'success');
+      } else {
+        g.currentLetter = PLAYABLE_LETTERS[Math.floor(Math.random() * PLAYABLE_LETTERS.length)];
+        showToast(`Skipped / Tie! New letter: "${g.currentLetter}"`, 'info');
+      }
+      advanceTurn();
+    }
+
+    // =========================================================================
+    // 9. RENDERING SCOREBOARD, TIMELINE & LEADERBOARD
+    // =========================================================================
+    function renderScoreboard() {
+      const g = state.game;
+      const active = getActivePlayer();
+      const sorted = [...g.players].sort((a, b) => b.score - a.score);
+      document.getElementById('liveScoreboard').innerHTML = sorted.map((p, i) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl border transition ${p.id === active.id ? 'bg-amber-500/15 border-marigold/60' : 'bg-white/5 border-white/10'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xs font-bold text-slate-400 w-4">${i + 1}.</span>
+            <span class="text-xl">${p.avatar}</span>
+            <div class="truncate">
+              <div class="text-sm font-bold text-white truncate">${p.name}</div>
+              ${p.id === active.id ? '<div class="text-[10px] text-amber-300 font-semibold">Playing now</div>' : ''}
+            </div>
+          </div>
+          <span class="font-mono font-extrabold text-sm text-teal-300">${p.score}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderChainHistory() {
+      const g = state.game;
+      document.getElementById('chainCount').textContent = `${g.history.length} entries`;
+      const wrap = document.getElementById('chainHistory');
+      if (!g.history.length) {
+        wrap.innerHTML = '<span class="text-xs text-slate-500 italic">Chain abhi shuru hogi...</span>';
+        return;
+      }
+      wrap.innerHTML = g.history.map((item, i) => `
+        <div class="flex items-center gap-2">
+          <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-hindi">
+            <span class="font-semibold text-amber-200">${highlightLastLetter(state.script === 'hi' ? item.hi : item.en)}</span>
+            <span class="text-slate-400 ml-1">(${item.by})</span>
+          </div>
+          ${i < g.history.length - 1 ? '<span class="text-teal-400 font-bold text-xs">→</span>' : ''}
+        </div>
+      `).join('');
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function endGame() {
+      stopTimer();
+      stopVoiceRecording();
+      sfx.win();
+      const sorted = [...state.game.players].sort((a, b) => b.score - a.score);
+      const winner = sorted[0];
+      document.getElementById('winnerSubtitle').textContent = `${winner.avatar} ${winner.name} jeeta ${winner.score} points ke saath!`;
+
+      document.getElementById('finalLeaderboard').innerHTML = sorted.map((p, i) => {
+        const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+        return `
+          <div class="flex items-center justify-between p-4 rounded-2xl border ${i === 0 ? 'bg-amber-500/15 border-marigold/60' : 'bg-white/5 border-white/10'}">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">${medals[i] || i + 1}</span>
+              <span class="text-2xl">${p.avatar}</span>
+              <span class="font-bold text-white">${p.name}</span>
+            </div>
+            <span class="font-mono font-extrabold text-lg text-marigold">${p.score} pts</span>
+          </div>
+        `;
+      }).join('');
+
+      showScreen('screenGameOver');
+    }
+
+    // Boot
+    initFloatingNotes();
+    setScript('hi');
+    selectModeCard('songs');
+  </script>
+</body>
+</html>
